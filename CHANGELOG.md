@@ -5,6 +5,12 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/). This file is generated at
 each release from the Conventional Commits: do not edit it by hand.
 
+## [1.9.0] - 2026-12-02
+
+### Added
+
+- show the received and sent power of the fiber (dBm) on the Freebox Server and in the box widget ([#7](https://github.com/William-De71/gladys-freebox/pull/7), [08181e3](https://github.com/William-De71/gladys-freebox/commit/08181e338430ef0d4014a8562c4821da33fb5f3b))
+
 ## [1.8.0] - 2026-11-02
 
 ### Added
@@ -121,6 +127,7 @@ each release from the Conventional Commits: do not edit it by hand.
 
 ## 1.0.0 (2026-07-24)
 
+[1.9.0]: https://github.com/William-De71/gladys-freebox/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/William-De71/gladys-freebox/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/William-De71/gladys-freebox/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/William-De71/gladys-freebox/compare/v1.5.1...v1.6.0
