@@ -12,7 +12,8 @@ import { pathToFileURL } from 'node:url';
 const [repo, out] = process.argv.slice(2);
 const load = (path) => import(pathToFileURL(`${repo}/${path}`).href);
 const { buildBoxWidget, buildCallsWidget, buildNetworkWidget } = await load('src/widgets.js');
-const { readSystem, readHosts, readCalls, readNetHistory } = await load('src/freebox/read.js');
+const { readFtth, readSystem, readHosts, readCalls, readNetHistory } =
+  await load('src/freebox/read.js');
 const { LANGUAGES } = await load('src/i18n.js');
 const manifest = JSON.parse(readFileSync(`${repo}/gladys-assistant-integration.json`, 'utf8'));
 
@@ -115,6 +116,14 @@ for (const language of LANGUAGES) {
       connection,
       system: readSystem(system),
       wifi: { enabled: true },
+      // A fiber box in good health: -19.62 dBm received, 2.7 dBm sent.
+      ftth: readFtth({
+        link: true,
+        sfp_present: true,
+        sfp_has_power_report: true,
+        sfp_pwr_rx: -1962,
+        sfp_pwr_tx: 270,
+      }),
       devices: hosts.filter((entry) => entry.active).length,
       history: readNetHistory(history),
       language,

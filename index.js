@@ -30,7 +30,7 @@ import {
   LAST_SCENE_REBOOT_CONFIG_KEY,
   SERVER,
 } from './src/freebox/constants.js';
-import { readSystem, readNetHistory } from './src/freebox/read.js';
+import { readFtth, readSystem, readNetHistory } from './src/freebox/read.js';
 import {
   buildDiscoveredDevices,
   pollDevice,
@@ -412,9 +412,11 @@ gladys.onWidgetGet(WIDGETS.BOX, async ({ settings, language }) => {
   // Looking back, the chart is the window `offset` periods before now; live,
   // it ends now (no date_end: the box answers up to its last point).
   const end = Math.floor(Date.now() / 1000) - offset * PERIODS[period];
-  const [system, wifi, history] = await Promise.all([
+  const [system, wifi, ftth, history] = await Promise.all([
     optional(client.loadSystem(appToken), 'system state'),
     optional(client.loadWifiConfig(appToken), 'Wi-Fi state'),
+    // A DSL box has no fiber module: no row, no error.
+    optional(client.loadFtthStatus(appToken), 'fiber status'),
     optional(
       client.loadNetHistory(appToken, end - PERIODS[period], offset > 0 ? end : undefined),
       'rate history',
@@ -425,6 +427,7 @@ gladys.onWidgetGet(WIDGETS.BOX, async ({ settings, language }) => {
     connection,
     system: system && readSystem(system),
     wifi,
+    ftth: ftth && readFtth(ftth),
     devices: hosts ? hosts.filter((host) => host.active).length : null,
     history: history && readNetHistory(history),
     language,

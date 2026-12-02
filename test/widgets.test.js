@@ -10,6 +10,7 @@ import {
   PERIODS,
   buildBoxWidget,
   buildCallsWidget,
+  fiberColor,
   buildNetworkWidget,
   readBoxSettings,
   readHistoryOffset,
@@ -17,7 +18,7 @@ import {
   readCallsSettings,
   readNetworkSettings,
 } from '../src/widgets.js';
-import { readSystem, readHosts, readCalls, readNetHistory } from '../src/freebox/read.js';
+import { readFtth, readSystem, readHosts, readCalls, readNetHistory } from '../src/freebox/read.js';
 import { LANGUAGES } from '../src/i18n.js';
 import { createViewStore } from '../src/widgetViews.js';
 import {
@@ -63,6 +64,15 @@ const manyHosts = (count) =>
     ),
   );
 
+// A fiber box: -19.62 dBm received, 2.7 dBm sent.
+const FIBER = readFtth({
+  link: true,
+  sfp_present: true,
+  sfp_has_power_report: true,
+  sfp_pwr_rx: -1962,
+  sfp_pwr_tx: 270,
+});
+
 const types = (content) => content.components.map((component) => component.type);
 const buttons = (content) => content.components.filter((component) => component.type === 'button');
 
@@ -74,6 +84,7 @@ test('every widget content fits the vocabulary and the budget, in the four langu
       box({ language }),
       box({ language, system: readSystem(LEGACY_SYSTEM), wifi: { enabled: false } }),
       box({ language, system: null, wifi: null, devices: null, history: null }),
+      box({ language, ftth: FIBER }),
       box({ language, period: 'week', offset: 3 }),
       box({ language, period: 'hour', offset: 5, history: readNetHistory([]) }),
       buildCallsWidget({ calls, error: null, language }),
@@ -394,4 +405,32 @@ test('a widget view is kept per settings, and goes back to its default when left
   assert.equal(views.get('box', { show: 'all' }, 0), 0);
   now = 1001;
   assert.equal(views.get('network', { show: 'all' }, 1), 1);
+});
+
+test('the box widget shows the fiber power in a row, only on a fiber box', () => {
+  const row = (content) =>
+    content.components
+      .find((component) => component.type === 'status')
+      .items.find((item) => item.icon === 'activity');
+  assert.equal(row(box()), undefined);
+  assert.deepEqual(row(box({ ftth: FIBER })), {
+    label: 'Fiber (received / sent)',
+    value: '-19.62 / 2.7 dBm',
+    icon: 'activity',
+    color: 'success',
+  });
+  assert.deepEqual(row(box({ ftth: { ...FIBER, txDbm: null }, language: 'de' })), {
+    label: 'Glasfaser (Rx)',
+    value: '-19,62 dBm',
+    icon: 'activity',
+    color: 'success',
+  });
+});
+
+test('the fiber row turns orange out of the working range, red when the link is down', () => {
+  assert.equal(fiberColor({ link: true, rxDbm: -19.62 }), 'success');
+  assert.equal(fiberColor({ link: null, rxDbm: -26.9 }), 'success');
+  assert.equal(fiberColor({ link: true, rxDbm: -28 }), 'warning');
+  assert.equal(fiberColor({ link: true, rxDbm: -7 }), 'warning');
+  assert.equal(fiberColor({ link: false, rxDbm: -19.62 }), 'danger');
 });

@@ -155,12 +155,33 @@ export const readHistoryOffset = (params = {}, period = DEFAULT_PERIOD) =>
  */
 export const readListPage = (params = {}) => wholeNumber(params.page, 1, 1000);
 
+// Received optical power a GPON / XGS-PON line works with, in dBm: below the
+// sensitivity of the receiver the line drops, above its overload it errs.
+const FIBER_RX_LOW_DBM = -27;
+const FIBER_RX_HIGH_DBM = -8;
+
+/**
+ * Color of the fiber row: red when the link is down, orange when the received
+ * power is out of the range a line works with, green otherwise.
+ * @param {{ link: boolean|null, rxDbm: number }} ftth - readFtth().
+ * @returns {string} A status color.
+ * @example
+ * fiberColor({ link: true, rxDbm: -19.62 }); // 'success'
+ */
+export function fiberColor(ftth) {
+  if (ftth.link === false) {
+    return 'danger';
+  }
+  return ftth.rxDbm < FIBER_RX_LOW_DBM || ftth.rxDbm > FIBER_RX_HIGH_DBM ? 'warning' : 'success';
+}
+
 /**
  * The `box` widget.
  * @param {object} options - Options.
  * @param {object} options.connection - The `result` of `/connection/`.
  * @param {object|null} options.system - readSystem(), null when unreadable.
  * @param {object|null} options.wifi - The `result` of `/wifi/config/`, or null.
+ * @param {object|null} [options.ftth] - readFtth(), null without fiber power.
  * @param {number|null} options.devices - Hosts connected now, null when unknown.
  * @param {{ down: Array, up: Array }|null} options.history - readNetHistory(), or null.
  * @param {string} options.language - The user language.
@@ -174,6 +195,7 @@ export function buildBoxWidget({
   connection,
   system,
   wifi,
+  ftth = null,
   devices,
   history,
   language,
@@ -257,6 +279,18 @@ export function buildBoxWidget({
   }
   if (typeof devices === 'number') {
     items.push({ label: t('rowDevices', language), value: devices, icon: 'smartphone' });
+  }
+  if (ftth) {
+    const dbm = [ftth.rxDbm, ftth.txDbm]
+      .filter((value) => value !== null)
+      .map((value) => formatNumber(value, language, 2))
+      .join(' / ');
+    items.push({
+      label: t(ftth.txDbm === null ? 'rowFiberRx' : 'rowFiber', language),
+      value: `${dbm} dBm`,
+      icon: 'activity',
+      color: fiberColor(ftth),
+    });
   }
   // A row, not a tile: the 8 components of a card go to the rates, the chart
   // and three buttons.

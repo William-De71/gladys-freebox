@@ -52,6 +52,10 @@ export const SERVER = {
   // switch, and one temperature per sensor the box lists ("temp-<sensor id>").
   WIFI_KEY: 'wifi',
   SENSOR_PREFIX: 'temp-',
+  // Optical power of the fiber module (SFP), received and transmitted: only on
+  // a box whose `/connection/ftth/` reports it (added in 1.9.0).
+  FIBER_RX_KEY: 'fiber-rx',
+  FIBER_TX_KEY: 'fiber-tx',
 };
 
 // HTTPS access to the Freebox: https://dev.freebox.fr/sdk/os/#https-access
