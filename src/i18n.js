@@ -126,6 +126,19 @@ export const TEXTS = {
     de: 'Verbundene Geräte',
     es: 'Dispositivos conectados',
   },
+  // Received / transmitted optical power of the fiber module.
+  rowFiber: {
+    en: 'Fiber (received / sent)',
+    fr: 'Fibre (reçue / émise)',
+    de: 'Glasfaser (Rx / Tx)',
+    es: 'Fibra (recibida / emitida)',
+  },
+  rowFiberRx: {
+    en: 'Fiber (received)',
+    fr: 'Fibre (reçue)',
+    de: 'Glasfaser (Rx)',
+    es: 'Fibra (recibida)',
+  },
   rowFan: {
     en: 'Fan',
     fr: 'Ventilateur',

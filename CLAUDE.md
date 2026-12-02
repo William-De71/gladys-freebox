@@ -68,7 +68,7 @@ docs/illustrations/          generated widget images (render.sh, gen.mjs, render
 - **Ids and selectors are forever**: the device and feature external ids
   (`freebox:{node}`, `freebox:{node}:{endpoint}`, `freebox:player:{id}`,
   `freebox:player:{id}:{type}`,
-  `freebox:server:{connection|rate-down|rate-up|wifi|temp-<sensor id>}`,
+  `freebox:server:{connection|rate-down|rate-up|wifi|temp-<sensor id>|fiber-rx|fiber-tx}`,
   prefixed with `ext:<selector>:` only at the
   edge by `src/externalId.js`), the device and feature selectors (scenes point
   at them), and for each feature its `category`, `type`, `unit`, `min`, `max`,

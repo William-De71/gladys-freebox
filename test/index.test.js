@@ -35,6 +35,14 @@ const connection = { state: 'up', media: 'ftth', rate_down: 2500000, rate_up: 12
 // The rest of the box, edited by the tests; `requests` records the writes.
 const box = {
   wifi: true,
+  // `/connection/ftth/` of a fiber box: -19.62 dBm received, 2.7 dBm sent.
+  ftth: {
+    link: true,
+    sfp_present: true,
+    sfp_has_power_report: true,
+    sfp_pwr_rx: -1962,
+    sfp_pwr_tx: 270,
+  },
   hosts: [...SAMPLE_HOSTS],
   calls: SAMPLE_CALLS.map((call) => ({ ...call })),
   requests: [],
@@ -90,6 +98,9 @@ mock.module('../src/freebox/FreeboxClient.js', {
       }
       async loadWifiConfig() {
         return { enabled: box.wifi };
+      }
+      async loadFtthStatus() {
+        return { ...box.ftth };
       }
       async setWifiEnabled(_appToken, enabled) {
         box.requests.push(['wifi', enabled]);
@@ -220,6 +231,20 @@ test('the Freebox Server gets its Wi-Fi switch and its temperatures', async () =
   assert.deepEqual(statesOf(`${server.external_id}:temp-temp_cpu_cp_master`), [62]);
 });
 
+test('the Freebox Server reports the optical power of its fiber module', async () => {
+  const server = discovered('freebox:server');
+  const rx = server.features.find((f) => f.external_id.endsWith(':fiber-rx'));
+  assert.equal(rx.name, 'Fiber received power (dBm)');
+  assert.equal(rx.unit, undefined, 'Gladys has no dBm unit');
+  assert.deepEqual(statesOf(rx.external_id), [-19.62]);
+  assert.deepEqual(statesOf(`${server.external_id}:fiber-tx`), [2.7]);
+
+  box.ftth.sfp_pwr_rx = -2105;
+  await gladys.fake.poll(server);
+  assert.deepEqual(statesOf(rx.external_id), [-19.62, -21.05]);
+  box.ftth.sfp_pwr_rx = -1962;
+});
+
 test('the Wi-Fi switch of the Freebox Server turns the Wi-Fi off and reports it', async () => {
   const server = discovered('freebox:server');
   const wifi = server.features.find((f) => f.external_id.endsWith(':wifi'));
@@ -251,6 +276,15 @@ test('the box widget shows the rates, the history and the buttons', async () => 
     .find((c) => c.type === 'status')
     .items.find((item) => item.icon === 'smartphone');
   assert.equal(devices.value, 3);
+  const fiber = components
+    .find((c) => c.type === 'status')
+    .items.find((item) => item.icon === 'activity');
+  assert.deepEqual(fiber, {
+    label: 'Fibre (reçue / émise)',
+    value: '-19,62 / 2,7 dBm',
+    icon: 'activity',
+    color: 'success',
+  });
 });
 
 test('the box widget buttons switch the Wi-Fi and reboot, with a toast', async () => {

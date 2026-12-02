@@ -389,6 +389,36 @@ test('buildServerDevice adds one temperature per sensor the box lists', () => {
   );
 });
 
+test('buildServerDevice adds the fiber power only on a box that reports it', () => {
+  assert.ok(!buildServerDevice().features.some((f) => f.external_id.includes(':fiber-')));
+  const device = buildServerDevice(null, { link: true, rxDbm: -19.62, txDbm: 2.7 });
+  const fiber = device.features.filter((f) => f.external_id.includes(':fiber-'));
+  assert.deepEqual(
+    fiber.map((f) => [f.external_id, f.selector, f.category, f.type, f.unit, f.min, f.max]),
+    [
+      [
+        'freebox:server:fiber-rx',
+        'freebox-server-fiber-rx',
+        'unknown',
+        'decimal',
+        undefined,
+        -50,
+        10,
+      ],
+      [
+        'freebox:server:fiber-tx',
+        'freebox-server-fiber-tx',
+        'unknown',
+        'decimal',
+        undefined,
+        -50,
+        10,
+      ],
+    ],
+  );
+  assert.ok(fiber.every((f) => f.read_only && f.keep_history && f.name.endsWith('(dBm)')));
+});
+
 test('readServerExtras reads the Wi-Fi switch and the temperatures', () => {
   assert.deepEqual(
     readServerExtras({ sensors: [{ id: 'temp_sw', value: 48 }] }, { enabled: false }),
@@ -397,6 +427,13 @@ test('readServerExtras reads the Wi-Fi switch and the temperatures', () => {
   assert.deepEqual(readServerExtras(null, { enabled: true }), { wifi: 1 });
   // An unreadable Wi-Fi state is left out, never published as "off".
   assert.deepEqual(readServerExtras(null, null), {});
+  assert.deepEqual(readServerExtras(null, null, { link: true, rxDbm: -19.62, txDbm: 2.7 }), {
+    'fiber-rx': -19.62,
+    'fiber-tx': 2.7,
+  });
+  assert.deepEqual(readServerExtras(null, null, { link: true, rxDbm: -19.62, txDbm: null }), {
+    'fiber-rx': -19.62,
+  });
 });
 
 test('readConnection keeps the Freebox state and converts the rates to Mbit/s', () => {

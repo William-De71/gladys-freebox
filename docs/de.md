@@ -20,7 +20,7 @@ Mit dieser Integration steuern Sie Ihre **Freebox** aus Gladys Assistant heraus,
 - **Freebox-Kameras**: Bild im Dashboard (jede Minute aktualisiert) und auf Abruf, per ffmpeg aus dem Videostream aufgenommen.
 - **Internetverbindung**: ein Gerät **Freebox Server** mit dem Zustand der Verbindung und der Download- und Upload-Rate, um Ihre Leitung zu überwachen und eine Szene auszulösen, wenn sie ausfällt.
 - **Aktionen**: Koppeln, Verbindung testen, Freebox neu starten und Kopplung aufheben, direkt im Konfigurationsbildschirm.
-- **WLAN und Temperaturen**: Das Gerät **Freebox Server** trägt außerdem einen **WLAN-Schalter** (alle Zugangspunkte der Box) und die **Temperatursensoren** der Box.
+- **WLAN und Temperaturen**: Das Gerät **Freebox Server** trägt außerdem einen **WLAN-Schalter** (alle Zugangspunkte der Box) die **Temperatursensoren** der Box und, bei einer Glasfaser-Box, die **empfangene und gesendete Leistung** des SFP-Moduls (dBm).
 - **Dashboard-Widgets**: die Box auf einen Blick (Datenraten, Verkehrsverlauf, Temperatur, Schaltflächen für WLAN und Neustart), das **Anrufprotokoll** und die mit Ihrem Netzwerk **verbundenen Geräte**.
 - **Szenen**: ein Auslöser bei jedem **Telefonanruf** und bei jedem **Gerät, das sich mit Ihrem Netzwerk verbindet oder es verlässt**, ein Auslöser, wenn die Hausautomation **die Rollläden verliert oder wiederfindet**, eine Aktion, um **einen Computer aufzuwecken** (Wake-on-LAN), und eine Aktion, um **die Box neu zu starten**.
 
@@ -61,17 +61,21 @@ Sobald die Berechtigungen erteilt sind, starten Sie eine Gerätesuche: Gladys li
 
 Das Gerät **Freebox Server** zeigt den Zustand Ihrer Internetverbindung und was sie gerade überträgt:
 
-| Funktion             | Wert                                                                    |
-| -------------------- | ----------------------------------------------------------------------- |
-| Internet connection  | `up` (aktiv), `down` (inaktiv), `going_up` oder `going_down` (im Gange) |
-| Download rate        | aktuelle Download-Rate, in Mbit/s                                       |
-| Upload rate          | aktuelle Upload-Rate, in Mbit/s                                         |
-| Wi-Fi                | das WLAN der Box, ein (1) oder aus (0): ein Schalter                    |
-| _Temperatursensoren_ | einer pro Sensor der Box (CPU, Festplatte...), in °C                    |
+| Funktion                      | Wert                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| Internet connection           | `up` (aktiv), `down` (inaktiv), `going_up` oder `going_down` (im Gange) |
+| Download rate                 | aktuelle Download-Rate, in Mbit/s                                       |
+| Upload rate                   | aktuelle Upload-Rate, in Mbit/s                                         |
+| Wi-Fi                         | das WLAN der Box, ein (1) oder aus (0): ein Schalter                    |
+| _Temperatursensoren_          | einer pro Sensor der Box (CPU, Festplatte...), in °C                    |
+| Fiber received power (dBm)    | Glasfaser-Box: vom SFP-Modul empfangene optische Leistung, in dBm       |
+| Fiber transmitted power (dBm) | Glasfaser-Box: vom SFP-Modul gesendete optische Leistung, in dBm        |
 
 Es wird alle 30 Sekunden gelesen und braucht keine Berechtigung in Freebox OS. Um bei einem Ausfall der Leitung gewarnt zu werden, legen Sie eine Szene mit dem Auslöser **Freebox Server → Internet connection** und dem Text `down` an; eine zweite Szene auf `up` meldet, wenn sie wieder da ist.
 
-ℹ️ **Sie nutzen die Integration bereits?** Der WLAN-Schalter und die Temperaturen sind neue Funktionen von **Freebox Server**: Öffnen Sie den Tab **Entdecken**, klicken Sie auf **Scannen** und dann bei **Freebox Server** auf **Aktualisieren** (oder fügen Sie es hinzu, falls noch nicht geschehen). Ihre bestehenden Geräte und Szenen bleiben unverändert. Zum Schalten des WLANs ist die Berechtigung **Änderung der Freebox-Einstellungen** nötig.
+ℹ️ **Sie nutzen die Integration bereits?** Der WLAN-Schalter, die Temperaturen und die Glasfaser-Leistung sind neue Funktionen von **Freebox Server**: Öffnen Sie den Tab **Entdecken**, klicken Sie auf **Scannen** und dann bei **Freebox Server** auf **Aktualisieren** (oder fügen Sie es hinzu, falls noch nicht geschehen). Ihre bestehenden Geräte und Szenen bleiben unverändert. Zum Schalten des WLANs ist die Berechtigung **Änderung der Freebox-Einstellungen** nötig.
+
+ℹ️ **Glasfaser-Leistung**: Gladys kennt keine Einheit dBm, der Wert ist daher eine Dezimalzahl ohne Einheit, mit „dBm“ im Namen. Diese beiden Funktionen gibt es nur bei einer Glasfaser-Box, deren SFP-Modul seine Leistung meldet (eine DSL-Box hat sie nicht). Eine Leitung arbeitet meist mit einer Empfangsleistung zwischen -27 und -8 dBm: außerhalb davon zeigt das Widget die Zeile in Orange.
 
 ℹ️ Die Werte werden jetzt **bei einer Änderung** an Gladys gesendet: Ein Sensor, der geschlossen bleibt, fügt seinem Verlauf nicht mehr alle 30 Sekunden einen Punkt hinzu, und ein neu hinzugefügtes Gerät erhält sofort seine aktuellen Werte.
 
@@ -81,11 +85,11 @@ Fügen Sie sie im Dashboard-Editor hinzu (**Freebox** in der Liste der Integrati
 
 ![Die drei Freebox-Widgets: die Box mit Datenraten und Verkehr, das Anrufprotokoll und die Netzwerkgeräte (generierte Illustration, kein Screenshot)](https://raw.githubusercontent.com/William-De71/gladys-freebox/main/docs/assets/widgets.de.png)
 
-| Widget         | Was es anzeigt                                                                                                                                                                                                                                                                                                 | Einstellung                                            |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Freebox        | Download- und Upload-Rate, von der Box gespeicherter Verkehrsverlauf, Internetverbindung, öffentliche IPv4, WLAN, verbundene Geräte, höchste Temperatur, Lüfter; Schaltflächen **Früher** / **Später**, um im Diagramm zurückzublättern, **WLAN aus-/einschalten** und **Neu starten** (beide mit Bestätigung) | Verkehrsverlauf: letzte Stunde, 24 Stunden oder 7 Tage |
-| Telefonanrufe  | die letzten Anrufe des Protokolls mit Typ (verpasst, angenommen, ausgehend) und Datum; ein Tippen zeigt Nummer und Dauer; Schaltfläche **Als gelesen markieren**                                                                                                                                               | alle Anrufe oder nur verpasste                         |
-| Netzwerkgeräte | Anzahl der verbundenen Geräte (WLAN, Ethernet) und ihre Liste, 8 pro Seite mit den Schaltflächen **Zurück** / **Weiter**, mit IP-Adresse, MAC-Adresse und Band; ein Tippen zeigt den Hersteller                                                                                                                | verbundene, getrennte oder alle Geräte                 |
+| Widget         | Was es anzeigt                                                                                                                                                                                                                                                                                                                               | Einstellung                                            |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Freebox        | Download- und Upload-Rate, von der Box gespeicherter Verkehrsverlauf, Internetverbindung, öffentliche IPv4, WLAN, verbundene Geräte, höchste Temperatur, Lüfter, Glasfaser-Leistung (Rx / Tx); Schaltflächen **Früher** / **Später**, um im Diagramm zurückzublättern, **WLAN aus-/einschalten** und **Neu starten** (beide mit Bestätigung) | Verkehrsverlauf: letzte Stunde, 24 Stunden oder 7 Tage |
+| Telefonanrufe  | die letzten Anrufe des Protokolls mit Typ (verpasst, angenommen, ausgehend) und Datum; ein Tippen zeigt Nummer und Dauer; Schaltfläche **Als gelesen markieren**                                                                                                                                                                             | alle Anrufe oder nur verpasste                         |
+| Netzwerkgeräte | Anzahl der verbundenen Geräte (WLAN, Ethernet) und ihre Liste, 8 pro Seite mit den Schaltflächen **Zurück** / **Weiter**, mit IP-Adresse, MAC-Adresse und Band; ein Tippen zeigt den Hersteller                                                                                                                                              | verbundene, getrennte oder alle Geräte                 |
 
 ℹ️ **Früher** verschiebt das Diagramm um einen Zeitraum zurück (eine Stunde, einen Tag oder eine Woche, je nach Einstellung), bis die Box keinen Verlauf mehr hat. Beim Zurückblättern weichen die Schaltflächen WLAN und Neu starten der Schaltfläche **Später**. Nach 5 Minuten ohne Tippen zeigt das Widget wieder das Live-Diagramm und die erste Seite. Zwei Dashboards mit demselben Widget und denselben Einstellungen blättern gemeinsam.
 

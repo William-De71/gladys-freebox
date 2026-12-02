@@ -412,6 +412,28 @@ export class FreeboxClient {
   }
 
   /**
+   * Read the state of the fiber link (`FtthStatus`: `link`, `sfp_present`,
+   * `sfp_has_power_report`, `sfp_pwr_rx` / `sfp_pwr_tx` in hundredths of dBm,
+   * `sfp_vendor`, `sfp_model`...). Needs no permission, like `/connection/`.
+   * A box on DSL answers without a module, or refuses it: the caller treats
+   * both as "no fiber".
+   * @param {string} appToken - The stored app token.
+   * @returns {Promise<object>} The `result` of `/connection/ftth/`.
+   * @see https://dev.freebox.fr/sdk/os/connection/
+   * @example
+   * const { sfp_pwr_rx: rx } = await client.loadFtthStatus(appToken);
+   */
+  async loadFtthStatus(appToken) {
+    const { data } = await this.authRequest(appToken, { path: '/connection/ftth/' });
+    if (!data || data.success === false || !data.result || typeof data.result !== 'object') {
+      throw new Error(
+        `Freebox fiber status unavailable: ${(data && data.msg) || 'unexpected answer'}`,
+      );
+    }
+    return data.result;
+  }
+
+  /**
    * Load the Freebox Players (set-top boxes). Requires the "player" permission
    * to be granted to the app in Freebox OS.
    * @param {string} appToken - The stored app token.

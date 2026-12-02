@@ -162,6 +162,17 @@ test('loadConnectionStatus fails loudly on a refused or empty answer', async () 
   }
 });
 
+test('loadFtthStatus returns the fiber status, and fails loudly without one', async () => {
+  const result = { link: true, sfp_present: true, sfp_pwr_rx: -1962, sfp_pwr_tx: 270 };
+  assert.deepEqual(
+    await clientAnswering({ success: true, result }).loadFtthStatus('token'),
+    result,
+  );
+  for (const data of [{ success: false, msg: 'nope' }, { success: true, result: null }, null]) {
+    await assert.rejects(clientAnswering(data).loadFtthStatus('token'), /fiber status unavailable/);
+  }
+});
+
 test('the polls of one tick share a single /home/tileset/all reading', async () => {
   const client = new FreeboxClient();
   const paths = [];

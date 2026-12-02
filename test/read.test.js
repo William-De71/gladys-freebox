@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  readFtth,
   readSystem,
   readHosts,
   readCalls,
@@ -153,4 +154,36 @@ test('readHomeNodes keeps the name, category and state of each node', () => {
     ],
   );
   assert.deepEqual(readHomeNodes({ unexpected: true }), []);
+});
+
+test('readFtth reads the optical power of the fiber module in dBm', () => {
+  const ftth = {
+    link: true,
+    sfp_present: true,
+    sfp_has_power_report: true,
+    sfp_has_signal: false,
+    sfp_pwr_rx: -1962,
+    sfp_pwr_tx: 270,
+  };
+  // sfp_has_signal is ignored: it reads false on lines that work.
+  assert.deepEqual(readFtth(ftth), { link: true, rxDbm: -19.62, txDbm: 2.7 });
+  assert.deepEqual(readFtth({ ...ftth, link: undefined, sfp_pwr_tx: null }), {
+    link: null,
+    rxDbm: -19.62,
+    txDbm: null,
+  });
+});
+
+test('readFtth gives null for a box without a fiber module reporting its power', () => {
+  for (const ftth of [
+    null,
+    undefined,
+    'up',
+    { sfp_present: false, sfp_pwr_rx: -1962 },
+    { sfp_present: true, sfp_has_power_report: false, sfp_pwr_rx: -1962 },
+    { sfp_present: true, sfp_has_power_report: true },
+    { sfp_present: true, sfp_has_power_report: true, sfp_pwr_rx: 'n/a' },
+  ]) {
+    assert.equal(readFtth(ftth), null);
+  }
 });

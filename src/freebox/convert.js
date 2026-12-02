@@ -489,6 +489,12 @@ export const CONNECTION_STATES = ['going_up', 'up', 'going_down', 'down'];
 // the range leaves room for the next generation.
 const MAX_RATE_MBPS = 10000;
 
+// Range of the optical power of a fiber module, in dBm: a GPON / XGS-PON
+// receiver works between about -30 and -8 dBm, a laser emits a few dBm, and
+// a module with no light reads around -40.
+const FIBER_DBM_MIN = -50;
+const FIBER_DBM_MAX = 10;
+
 /**
  * Build the Freebox Server device: the internet connection of the box, its
  * Wi-Fi switch and its temperature sensors.
@@ -498,13 +504,15 @@ const MAX_RATE_MBPS = 10000;
  * state is the raw Freebox value, the one a scene compares to. The
  * temperature sensors are the ones the box lists in `/system/` (their ids
  * depend on the model), so a box read without its system state simply has
- * none.
+ * none. The same goes for the optical power of the fiber: only a box whose
+ * fiber module reports it gets the two features.
  * @param {object} [system] - readSystem() of the box, when it could be read.
+ * @param {object} [ftth] - readFtth() of the box, null without fiber power.
  * @returns {object} Gladys device.
  * @example
  * buildServerDevice(); // { external_id: 'freebox:server', ... }
  */
-export function buildServerDevice(system = null) {
+export function buildServerDevice(system = null, ftth = null) {
   const externalId = `freebox:${SERVER.EXTERNAL_ID_SEGMENT}`;
   const selector = `freebox-${SERVER.EXTERNAL_ID_SEGMENT}`;
   const rate = (key, name) => ({
@@ -519,6 +527,18 @@ export function buildServerDevice(system = null) {
     has_feedback: false,
     min: 0,
     max: MAX_RATE_MBPS,
+  });
+  const fiber = (key, name) => ({
+    name,
+    external_id: `${externalId}:${key}`,
+    selector: `${selector}-${key}`,
+    category: DEVICE_FEATURE_CATEGORIES.UNKNOWN,
+    type: DEVICE_FEATURE_TYPES.SENSOR.DECIMAL,
+    read_only: true,
+    keep_history: true,
+    has_feedback: false,
+    min: FIBER_DBM_MIN,
+    max: FIBER_DBM_MAX,
   });
   return {
     name: SERVER.NAME,
@@ -570,21 +590,30 @@ export function buildServerDevice(system = null) {
           max: 150,
         };
       }),
+      // dBm has no unit in Gladys: a plain decimal, the unit in the name.
+      ...(ftth
+        ? [
+            fiber(SERVER.FIBER_RX_KEY, 'Fiber received power (dBm)'),
+            fiber(SERVER.FIBER_TX_KEY, 'Fiber transmitted power (dBm)'),
+          ]
+        : []),
     ],
   };
 }
 
 /**
- * Turn the system state and the Wi-Fi configuration into the values of the
- * server features added in 1.4.0.
+ * Turn the system state, the Wi-Fi configuration and the fiber status into
+ * the values of the server features added in 1.4.0 and later.
  * @param {object|null} system - readSystem() of the box, or null.
  * @param {object|null} wifi - The `result` of `/wifi/config/`, or null.
- * @returns {object} The values, keyed by feature (`wifi`, `temp-<id>`).
+ * @param {object|null} [ftth] - readFtth() of the box, or null.
+ * @returns {object} The values, keyed by feature (`wifi`, `temp-<id>`,
+ * `fiber-rx`, `fiber-tx`).
  * @example
  * readServerExtras({ sensors: [{ id: 'temp_cpum', value: 60 }] }, { enabled: true });
  * // { wifi: 1, 'temp-temp_cpum': 60 }
  */
-export function readServerExtras(system, wifi) {
+export function readServerExtras(system, wifi, ftth = null) {
   const values = {};
   if (wifi && typeof wifi.enabled === 'boolean') {
     values[SERVER.WIFI_KEY] = wifi.enabled ? 1 : 0;
@@ -592,6 +621,12 @@ export function readServerExtras(system, wifi) {
   ((system && system.sensors) || []).forEach((sensor) => {
     values[`${SERVER.SENSOR_PREFIX}${sensor.id}`] = sensor.value;
   });
+  if (ftth && ftth.rxDbm !== null && ftth.rxDbm !== undefined) {
+    values[SERVER.FIBER_RX_KEY] = ftth.rxDbm;
+  }
+  if (ftth && ftth.txDbm !== null && ftth.txDbm !== undefined) {
+    values[SERVER.FIBER_TX_KEY] = ftth.txDbm;
+  }
   return values;
 }
 

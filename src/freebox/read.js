@@ -82,6 +82,41 @@ export function readSystem(system = {}) {
 }
 
 /**
+ * Read the fiber status of the box: the optical power of its SFP module.
+ *
+ * The box gives the power in hundredths of dBm (`-1962` is -19.62 dBm), and
+ * only when the module reports it (`sfp_has_power_report`). `sfp_has_signal`
+ * is left aside: it is known to read false on lines that work.
+ * @param {object} ftth - The `result` of `/connection/ftth/`.
+ * @returns {{ link: boolean|null, rxDbm: number, txDbm: number|null }|null} The
+ * snapshot, null when the box has no fiber module reporting its power.
+ * @example
+ * readFtth({ sfp_present: true, sfp_has_power_report: true, sfp_pwr_rx: -1962, sfp_pwr_tx: 270 });
+ * // { link: null, rxDbm: -19.62, txDbm: 2.7 }
+ */
+export function readFtth(ftth) {
+  if (!ftth || typeof ftth !== 'object' || ftth.sfp_present === false) {
+    return null;
+  }
+  if (ftth.sfp_has_power_report === false) {
+    return null;
+  }
+  const dbm = (value) => {
+    const hundredths = finite(value);
+    return hundredths === null ? null : Math.round(hundredths) / 100;
+  };
+  const rxDbm = dbm(ftth.sfp_pwr_rx);
+  if (rxDbm === null) {
+    return null;
+  }
+  return {
+    link: typeof ftth.link === 'boolean' ? ftth.link : null,
+    rxDbm,
+    txDbm: dbm(ftth.sfp_pwr_tx),
+  };
+}
+
+/**
  * The hottest temperature sensor of the box.
  * @param {Array<{ value: number }>} sensors - readSystem().sensors.
  * @returns {number|null} The temperature in °C.

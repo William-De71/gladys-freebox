@@ -20,7 +20,7 @@ Esta integración le permite controlar su **Freebox** desde Gladys Assistant, di
 - **Cámaras Freebox**: imagen mostrada en el panel (actualizada cada minuto) y bajo demanda, capturada del flujo de vídeo con ffmpeg.
 - **Conexión a internet**: un dispositivo **Freebox Server** con el estado de la conexión y las velocidades de bajada y de subida, para vigilar su línea y lanzar una escena cuando se cae.
 - **Acciones**: vincular, probar la conexión, reiniciar la Freebox y desvincular, directamente desde la pantalla de configuración.
-- **Wi-Fi y temperaturas**: el dispositivo **Freebox Server** también incluye un **interruptor de Wi-Fi** (todos los puntos de acceso de la box) y los **sensores de temperatura** de la box.
+- **Wi-Fi y temperaturas**: el dispositivo **Freebox Server** también incluye un **interruptor de Wi-Fi** (todos los puntos de acceso de la box) los **sensores de temperatura** de la box y, en una box de fibra, la **potencia recibida y emitida** del módulo SFP (dBm).
 - **Widgets del panel**: la box de un vistazo (velocidades, historial de tráfico, temperatura, botones de Wi-Fi y reinicio), el **registro de llamadas** y los **dispositivos conectados** a su red.
 - **Escenas**: un activador en cada **llamada telefónica** y en cada **dispositivo que se conecta a su red o la abandona**, un activador cuando la domótica **pierde o recupera las persianas**, una acción para **despertar un ordenador** (Wake-on-LAN) y una acción para **reiniciar la box**.
 
@@ -61,17 +61,21 @@ Una vez concedidos los permisos, lance una búsqueda de dispositivos: Gladys mos
 
 El dispositivo **Freebox Server** muestra el estado de su conexión a internet y lo que transporta en este momento:
 
-| Función                   | Valor                                                                  |
-| ------------------------- | ---------------------------------------------------------------------- |
-| Internet connection       | `up` (activa), `down` (inactiva), `going_up` o `going_down` (en curso) |
-| Download rate             | velocidad de bajada actual, en Mbit/s                                  |
-| Upload rate               | velocidad de subida actual, en Mbit/s                                  |
-| Wi-Fi                     | el Wi-Fi de la box, encendido (1) o apagado (0): un interruptor        |
-| _Sensores de temperatura_ | uno por sensor de la box (CPU, disco...), en °C                        |
+| Función                       | Valor                                                                  |
+| ----------------------------- | ---------------------------------------------------------------------- |
+| Internet connection           | `up` (activa), `down` (inactiva), `going_up` o `going_down` (en curso) |
+| Download rate                 | velocidad de bajada actual, en Mbit/s                                  |
+| Upload rate                   | velocidad de subida actual, en Mbit/s                                  |
+| Wi-Fi                         | el Wi-Fi de la box, encendido (1) o apagado (0): un interruptor        |
+| _Sensores de temperatura_     | uno por sensor de la box (CPU, disco...), en °C                        |
+| Fiber received power (dBm)    | box de fibra: potencia óptica recibida por el módulo SFP, en dBm       |
+| Fiber transmitted power (dBm) | box de fibra: potencia óptica emitida por el módulo SFP, en dBm        |
 
 Se lee cada 30 segundos y no necesita ningún permiso en Freebox OS. Para recibir un aviso cuando se cae la línea, cree una escena con el desencadenante **Freebox Server → Internet connection** y el texto `down`; una segunda escena sobre `up` le indica cuándo vuelve.
 
-ℹ️ **¿Ya usa la integración?** El interruptor de Wi-Fi y las temperaturas son nuevas funciones de **Freebox Server**: abra la pestaña **Descubrir**, haga clic en **Buscar** y luego en **Actualizar** en **Freebox Server** (o añádalo si aún no lo ha hecho). Sus dispositivos y escenas existentes no cambian. Encender o apagar el Wi-Fi requiere el permiso **Modificación de los ajustes de la Freebox**.
+ℹ️ **¿Ya usa la integración?** El interruptor de Wi-Fi, las temperaturas y la potencia de la fibra son nuevas funciones de **Freebox Server**: abra la pestaña **Descubrir**, haga clic en **Buscar** y luego en **Actualizar** en **Freebox Server** (o añádalo si aún no lo ha hecho). Sus dispositivos y escenas existentes no cambian. Encender o apagar el Wi-Fi requiere el permiso **Modificación de los ajustes de la Freebox**.
+
+ℹ️ **Potencia de la fibra**: Gladys no tiene unidad dBm, así que el valor es un número decimal sin unidad, con «dBm» en el nombre. Estas dos funciones solo existen en una box de fibra cuyo módulo SFP informa de su potencia (una box ADSL/VDSL no las tiene). Una línea suele funcionar con una potencia recibida entre -27 y -8 dBm: fuera de ese rango, el widget muestra la fila en naranja.
 
 ℹ️ Los valores se envían ahora a Gladys **cuando cambian**: un sensor que sigue cerrado ya no añade un punto cada 30 segundos a su historial, y un dispositivo que añade recibe de inmediato sus valores actuales.
 
@@ -81,11 +85,11 @@ Añádalos desde la edición del panel (**Freebox** en la lista de widgets de in
 
 ![Los tres widgets Freebox: la box con sus velocidades y su tráfico, el registro de llamadas y los dispositivos de la red (ilustración generada, no una captura de pantalla)](https://raw.githubusercontent.com/William-De71/gladys-freebox/main/docs/assets/widgets.es.png)
 
-| Widget               | Qué muestra                                                                                                                                                                                                                                                                                                                           | Ajuste                                               |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Freebox              | velocidades de bajada y de subida, historial de tráfico guardado por la box, conexión a internet, IPv4 pública, Wi-Fi, dispositivos conectados, temperatura más alta, ventilador; botones **Antes** / **Después** para retroceder en el tiempo en el gráfico, **Apagar/Encender el Wi-Fi** y **Reiniciar** (ambos piden confirmación) | historial de tráfico: última hora, 24 horas o 7 días |
-| Llamadas telefónicas | las últimas llamadas del registro con su tipo (perdida, recibida, saliente) y su fecha; un toque muestra el número y la duración; botón **Marcar como leídas**                                                                                                                                                                        | todas las llamadas o solo las perdidas               |
-| Dispositivos de red  | cuántos dispositivos están conectados (Wi-Fi, Ethernet) y su lista, 8 por página con los botones **Anterior** / **Siguiente**, con dirección IP, dirección MAC y banda; un toque muestra el fabricante                                                                                                                                | conectados, desconectados o todos                    |
+| Widget               | Qué muestra                                                                                                                                                                                                                                                                                                                                                                    | Ajuste                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| Freebox              | velocidades de bajada y de subida, historial de tráfico guardado por la box, conexión a internet, IPv4 pública, Wi-Fi, dispositivos conectados, temperatura más alta, ventilador, potencia de la fibra recibida / emitida; botones **Antes** / **Después** para retroceder en el tiempo en el gráfico, **Apagar/Encender el Wi-Fi** y **Reiniciar** (ambos piden confirmación) | historial de tráfico: última hora, 24 horas o 7 días |
+| Llamadas telefónicas | las últimas llamadas del registro con su tipo (perdida, recibida, saliente) y su fecha; un toque muestra el número y la duración; botón **Marcar como leídas**                                                                                                                                                                                                                 | todas las llamadas o solo las perdidas               |
+| Dispositivos de red  | cuántos dispositivos están conectados (Wi-Fi, Ethernet) y su lista, 8 por página con los botones **Anterior** / **Siguiente**, con dirección IP, dirección MAC y banda; un toque muestra el fabricante                                                                                                                                                                         | conectados, desconectados o todos                    |
 
 ℹ️ **Antes** retrocede el gráfico un periodo (una hora, un día o una semana, según el ajuste), hasta que la box ya no tiene historial. Mientras mira atrás, los botones Wi-Fi y Reiniciar dejan su sitio a **Después**. Sin tocarlo durante 5 minutos, el widget vuelve al gráfico en directo y a la primera página. Dos paneles que muestran el mismo widget con los mismos ajustes navegan juntos.
 

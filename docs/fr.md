@@ -20,7 +20,7 @@ Cette intégration permet de contrôler votre **Freebox** depuis Gladys Assistan
 - **Caméras Freebox** : image affichée sur le tableau de bord (rafraîchie chaque minute) et à la demande, via une capture ffmpeg du flux vidéo.
 - **Connexion internet** : un appareil **Freebox Server** avec l'état de la connexion et les débits descendant et montant, pour surveiller votre ligne et déclencher une scène quand elle tombe.
 - **Actions** : appairer, tester la connexion, redémarrer la Freebox et désappairer, directement depuis l'écran de configuration.
-- **Wi-Fi et températures** : l'appareil **Freebox Server** porte aussi un **interrupteur Wi-Fi** (tous les points d'accès de la box) et les **capteurs de température** de la box.
+- **Wi-Fi et températures** : l'appareil **Freebox Server** porte aussi un **interrupteur Wi-Fi** (tous les points d'accès de la box) les **capteurs de température** de la box et, sur une box fibre, la **puissance reçue et émise** du module SFP (dBm).
 - **Widgets du tableau de bord** : la box en un coup d'œil (débits, historique du trafic, température, boutons Wi-Fi et redémarrage), le **journal d'appels** et les **appareils connectés** à votre réseau.
 - **Scènes** : un déclencheur à chaque **appel téléphonique** et à chaque **appareil qui se connecte ou quitte** votre réseau, un déclencheur quand la domotique **perd ou retrouve les volets roulants**, une action pour **réveiller un ordinateur** (Wake-on-LAN) et une action pour **redémarrer la box**.
 
@@ -61,17 +61,21 @@ Une fois les permissions accordées, lancez une découverte des appareils : Glad
 
 L'appareil **Freebox Server** affiche l'état de votre connexion internet et ce qu'elle transporte en ce moment :
 
-| Fonctionnalité            | Valeur                                                                  |
-| ------------------------- | ----------------------------------------------------------------------- |
-| Internet connection       | `up` (active), `down` (inactive), `going_up` ou `going_down` (en cours) |
-| Download rate             | débit descendant actuel, en Mbit/s                                      |
-| Upload rate               | débit montant actuel, en Mbit/s                                         |
-| Wi-Fi                     | le Wi-Fi de la box, activé (1) ou coupé (0) : un interrupteur           |
-| _Capteurs de température_ | un par capteur de la box (CPU, disque...), en °C                        |
+| Fonctionnalité                | Valeur                                                                  |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| Internet connection           | `up` (active), `down` (inactive), `going_up` ou `going_down` (en cours) |
+| Download rate                 | débit descendant actuel, en Mbit/s                                      |
+| Upload rate                   | débit montant actuel, en Mbit/s                                         |
+| Wi-Fi                         | le Wi-Fi de la box, activé (1) ou coupé (0) : un interrupteur           |
+| _Capteurs de température_     | un par capteur de la box (CPU, disque...), en °C                        |
+| Fiber received power (dBm)    | box fibre : puissance optique reçue par le module SFP, en dBm           |
+| Fiber transmitted power (dBm) | box fibre : puissance optique émise par le module SFP, en dBm           |
 
 Il est lu toutes les 30 secondes et ne demande aucune permission dans Freebox OS. Pour être prévenu quand la ligne tombe, créez une scène déclenchée par **Freebox Server → Internet connection** avec le texte `down` ; une seconde scène sur `up` vous indique son retour.
 
-ℹ️ **Vous utilisez déjà l'intégration ?** L'interrupteur Wi-Fi et les températures sont de nouvelles fonctionnalités de **Freebox Server** : ouvrez l'onglet **Découverte**, cliquez sur **Scanner**, puis sur **Mettre à jour** pour **Freebox Server** (ou ajoutez-le si ce n'est pas encore fait). Vos appareils et vos scènes existants ne sont pas modifiés. Couper le Wi-Fi demande la permission **Modification des réglages de la Freebox**.
+ℹ️ **Vous utilisez déjà l'intégration ?** L'interrupteur Wi-Fi, les températures et la puissance fibre sont de nouvelles fonctionnalités de **Freebox Server** : ouvrez l'onglet **Découverte**, cliquez sur **Scanner**, puis sur **Mettre à jour** pour **Freebox Server** (ou ajoutez-le si ce n'est pas encore fait). Vos appareils et vos scènes existants ne sont pas modifiés. Couper le Wi-Fi demande la permission **Modification des réglages de la Freebox**.
+
+ℹ️ **Puissance fibre** : Gladys n'a pas d'unité dBm, la valeur est donc un nombre décimal sans unité, avec « dBm » dans le nom. Ces deux fonctionnalités n'existent que sur une box fibre dont le module SFP donne sa puissance (une box ADSL/VDSL n'en a pas). En réception, une ligne fonctionne en général entre -27 et -8 dBm : au-delà, le widget affiche la ligne en orange.
 
 ℹ️ Les valeurs sont désormais envoyées à Gladys **quand elles changent** : un capteur qui reste fermé n'ajoute plus un point toutes les 30 secondes à son historique, et un appareil que vous ajoutez reçoit aussitôt ses valeurs actuelles.
 
@@ -81,11 +85,11 @@ Ajoutez-les depuis l'édition du tableau de bord (**Freebox** dans la liste des 
 
 ![Les trois widgets Freebox : la box avec ses débits et son trafic, le journal d'appels et les appareils du réseau (illustration générée, pas une capture d'écran)](https://raw.githubusercontent.com/William-De71/gladys-freebox/main/docs/assets/widgets.fr.png)
 
-| Widget               | Ce qu'il affiche                                                                                                                                                                                                                                                                                                                 | Réglage                                                     |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Freebox              | débits descendant et montant, historique du trafic conservé par la box, connexion internet, IPv4 publique, Wi-Fi, appareils connectés, température la plus haute, ventilateur ; boutons **Plus tôt** / **Plus tard** pour remonter dans le temps du graphique, **Couper/Activer le Wi-Fi** et **Redémarrer** (avec confirmation) | historique du trafic : dernière heure, 24 heures ou 7 jours |
-| Appels téléphoniques | les derniers appels du journal avec leur type (manqué, reçu, émis) et leur date ; un appui affiche le numéro et la durée ; bouton **Marquer comme lus**                                                                                                                                                                          | tous les appels ou seulement les manqués                    |
-| Appareils du réseau  | le nombre d'appareils connectés (Wi-Fi, Ethernet) et leur liste, 8 par page avec les boutons **Précédent** / **Suivant**, avec adresse IP, adresse MAC et bande ; un appui affiche le fabricant                                                                                                                                  | connectés, déconnectés ou tous                              |
+| Widget               | Ce qu'il affiche                                                                                                                                                                                                                                                                                                                                                | Réglage                                                     |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Freebox              | débits descendant et montant, historique du trafic conservé par la box, connexion internet, IPv4 publique, Wi-Fi, appareils connectés, température la plus haute, ventilateur, puissance fibre reçue / émise ; boutons **Plus tôt** / **Plus tard** pour remonter dans le temps du graphique, **Couper/Activer le Wi-Fi** et **Redémarrer** (avec confirmation) | historique du trafic : dernière heure, 24 heures ou 7 jours |
+| Appels téléphoniques | les derniers appels du journal avec leur type (manqué, reçu, émis) et leur date ; un appui affiche le numéro et la durée ; bouton **Marquer comme lus**                                                                                                                                                                                                         | tous les appels ou seulement les manqués                    |
+| Appareils du réseau  | le nombre d'appareils connectés (Wi-Fi, Ethernet) et leur liste, 8 par page avec les boutons **Précédent** / **Suivant**, avec adresse IP, adresse MAC et bande ; un appui affiche le fabricant                                                                                                                                                                 | connectés, déconnectés ou tous                              |
 
 ℹ️ **Plus tôt** recule le graphique d'une période (une heure, un jour ou une semaine selon le réglage), jusqu'à ce que la box n'ait plus d'historique. Pendant que vous remontez le temps, les boutons Wi-Fi et Redémarrer laissent la place à **Plus tard**. Sans appui pendant 5 minutes, le widget revient au graphique en direct et à la première page. Deux tableaux de bord qui affichent le même widget avec les mêmes réglages naviguent ensemble.
 

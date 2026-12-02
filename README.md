@@ -50,9 +50,10 @@ User documentation: [English](docs/en.md) · [Français](docs/fr.md) · [Deutsch
 - **Internet connection**: a **Freebox Server** device with the state of the connection (`up`, `down`, `going_up`,
   `going_down`) and the download and upload rates in Mbit/s, to watch the line and trigger scenes when it drops.
 - **Wi-Fi and temperatures**: the **Freebox Server** device also carries a Wi-Fi switch (`switch` / `binary`, every
-  access point of the box) and one `device-temperature-sensor` per sensor the box lists.
+  access point of the box), one `device-temperature-sensor` per sensor the box lists and, on a fiber box, the received
+  and sent optical power of the SFP module (`unknown` / `decimal`, in dBm: Gladys has no dBm unit).
 - **Dashboard widgets**: **Freebox** (rates, traffic history kept by the box, temperature, internet link, Wi-Fi,
-  connected devices, fan, buttons to switch the Wi-Fi and reboot), **Phone calls** (the call log, mark as read) and
+  connected devices, fan, fiber power, buttons to switch the Wi-Fi and reboot), **Phone calls** (the call log, mark as read) and
   **Network devices** (connected or gone, with IP and MAC addresses).
 - **Scenes**: triggers on a **phone call** and on a **device that connects to or leaves** the network, a trigger when the home automation **loses or gets back the roller shutters**, and the
   **Wake-on-LAN** and **reboot** actions.
@@ -122,6 +123,7 @@ sequenceDiagram
 | Cameras                                     | `camera` / `image` (dashboard image every minute, live view on demand)             | own loop   |
 | Freebox Server                              | `text` / `text` connection state, `datarate` / `rate` download, upload             | every 30 s |
 | Freebox Server (since 1.4.0)                | `switch` / `binary` Wi-Fi, `device-temperature-sensor` / `decimal` (°C) per sensor | every 30 s |
+| Freebox Server, fiber box (since 1.9.0)     | `unknown` / `decimal` received and sent optical power, in dBm                      | every 30 s |
 
 External ids keep the native Freebox scheme (`freebox:{node}:{endpoint}`, `freebox:player:{id}:{type}`,
 `freebox:server:{feature}`), prefixed with `ext:<selector>:` as Gladys requires. Selectors are derived from the same

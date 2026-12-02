@@ -19,7 +19,7 @@ import {
   readConnection,
   readServerExtras,
 } from './freebox/convert.js';
-import { readSystem } from './freebox/read.js';
+import { readFtth, readSystem } from './freebox/read.js';
 import { readValues, writeValues, COVER_STATE } from './freebox/deviceMapping.js';
 import { captureCameraImage } from './freebox/camera.js';
 import { PLAYER, SERVER } from './freebox/constants.js';
@@ -131,14 +131,21 @@ export async function buildDiscoveredDevices(gladys, client, appToken) {
 
   // The internet connection of the box: always readable once paired, whatever
   // permissions the user ticked. The system state only adds the temperature
-  // sensors: a box that does not answer it still gets its server device.
+  // sensors, the fiber status the optical power: a box that answers neither
+  // (a DSL line has no fiber module) still gets its server device.
   let system = null;
   try {
     system = readSystem(await client.loadSystem(appToken));
   } catch (e) {
     logger.warn(`Unable to read the Freebox system state: ${e.message}`);
   }
-  devices.push(buildServerDevice(system));
+  let ftth = null;
+  try {
+    ftth = readFtth(await client.loadFtthStatus(appToken));
+  } catch (e) {
+    logger.debug(`No Freebox fiber status: ${e.message}`);
+  }
+  devices.push(buildServerDevice(system, ftth));
 
   logger.info(`Freebox discovery: ${devices.length} device(s) built`);
 
@@ -422,7 +429,8 @@ async function pollPlayer(gladys, client, appToken, device) {
 }
 
 /**
- * Poll the Freebox Server device: state of the internet connection and rates.
+ * Poll the Freebox Server device: state of the internet connection and rates,
+ * and the Wi-Fi, temperatures and fiber power when the device carries them.
  * @param {object} gladys - The Gladys SDK instance.
  * @param {import('./freebox/FreeboxClient.js').FreeboxClient} client - Freebox client.
  * @param {string} appToken - The stored app token.
@@ -448,17 +456,22 @@ async function pollServer(gladys, client, appToken, device) {
       return null;
     }
   };
-  const [system, wifi] = await Promise.all([
+  const [system, wifi, ftth] = await Promise.all([
     optional(
       keys.some((key) => key && key.startsWith(SERVER.SENSOR_PREFIX)),
       async () => readSystem(await client.loadSystem(appToken)),
       'system state',
     ),
     optional(keys.includes(SERVER.WIFI_KEY), () => client.loadWifiConfig(appToken), 'Wi-Fi'),
+    optional(
+      keys.includes(SERVER.FIBER_RX_KEY) || keys.includes(SERVER.FIBER_TX_KEY),
+      async () => readFtth(await client.loadFtthStatus(appToken)),
+      'fiber status',
+    ),
   ]);
   const values = {
     ...readConnection(await client.loadConnectionStatus(appToken)),
-    ...readServerExtras(system, wifi),
+    ...readServerExtras(system, wifi, ftth),
   };
   const states = [];
   (device.features || []).forEach((feature) => {
