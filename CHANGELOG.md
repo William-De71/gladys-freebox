@@ -5,6 +5,12 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/). This file is generated at
 each release from the Conventional Commits: do not edit it by hand.
 
+## [1.9.1] - 2026-12-11
+
+### Fixed
+
+- make the manifest inside the image readable by Gladys ([6633d61](https://github.com/William-De71/gladys-freebox/commit/6633d613c14e25ec61d43ea463bc1f8d40984046))
+
 ## [1.9.0] - 2026-12-02
 
 ### Added
@@ -127,6 +133,7 @@ each release from the Conventional Commits: do not edit it by hand.
 
 ## 1.0.0 (2026-07-24)
 
+[1.9.1]: https://github.com/William-De71/gladys-freebox/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/William-De71/gladys-freebox/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/William-De71/gladys-freebox/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/William-De71/gladys-freebox/compare/v1.6.0...v1.7.0
